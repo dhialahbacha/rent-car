@@ -1,0 +1,141 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">Rental Details</h1>
+        <a href="{{ path('user_rentals') }}" class="text-blue-600 hover:text-blue-800 flex items-center">
+            <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to Rentals
+        </a>
+    </div>
+
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6">
+            <!-- Rental Status Badge -->
+            <div class="mb-6">
+                <span class="px-3 inline-flex text-lg leading-5 font-semibold rounded-full 
+                    {% if rental.status == 'active' %}bg-green-100 text-green-800
+                    {% elseif rental.status == 'pending' %}bg-yellow-100 text-yellow-800
+                    {% elseif rental.status == 'completed' %}bg-blue-100 text-blue-800
+                    {% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ rental.status|capitalize }}
+                </span>
+            </div>
+
+            <!-- Car Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Car Information</h2>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center mb-4">
+                            {% if rental.car.image %}
+                                <img class="h-20 w-20 rounded-lg object-cover mr-4" src="/uploads/cars/{{ rental.car.image }}" alt="{{ rental.car.name }}">
+                            {% else %}
+                                <div class="h-20 w-20 rounded-lg bg-gray-200 flex items-center justify-center mr-4">
+                                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h3 class="text-lg font-medium text-gray-900">{{ rental.car.name }}</h3>
+                                <p class="text-gray-500">{{ rental.car.brand }} {{ rental.car.model }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <span class="text-gray-500">Category:</span>
+                                <span class="ml-2 font-medium">{{ rental.car.category|capitalize }}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Seats:</span>
+                                <span class="ml-2 font-medium">{{ rental.car.seats }}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Fuel:</span>
+                                <span class="ml-2 font-medium">{{ rental.car.fuelType|capitalize }}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Transmission:</span>
+                                <span class="ml-2 font-medium">{{ rental.car.transmission|capitalize }}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Year:</span>
+                                <span class="ml-2 font-medium">{{ rental.car.year }}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-500">Color:</span>
+                                <span class="ml-2 font-medium">{{ rental.car.color|default('N/A') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rental Information -->
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Rental Information</h2>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Rental ID:</span>
+                                <span class="font-medium">#{{ rental.id }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Start Date:</span>
+                                <span class="font-medium">{{ rental.startDate|date('M d, Y') }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">End Date:</span>
+                                <span class="font-medium">{{ rental.endDate|date('M d, Y') }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Rental Days:</span>
+                                <span class="font-medium">{{ rental.getRentalDays() }} days</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">Daily Rate:</span>
+                                <span class="font-medium">${{ rental.car.pricePerDay|number_format(2) }}</span>
+                            </div>
+                            <div class="flex justify-between text-lg font-semibold">
+                                <span class="text-gray-700">Total Price:</span>
+                                <span class="text-blue-600">${{ rental.totalPrice|number_format(2) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes Section -->
+            {% if rental.notes %}
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Notes</h2>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <p class="text-gray-700">{{ rental.notes }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="flex items-center justify-between border-t pt-6">
+                <div class="text-sm text-gray-500">
+                    Booked on {{ rental.createdAt|date('M d, Y H:i') }}
+                </div>
+                <div class="flex items-center space-x-3">
+                    {% if rental.status == 'active' %}
+                        <a href="{{ path('user_return_car', {'id': rental.id}) }}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            Return Car
+                        </a>
+                    {% endif %}
+                    <a href="{{ path('user_car_detail', {'id': rental.car.id}) }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        View Car Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

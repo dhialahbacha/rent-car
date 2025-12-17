@@ -1,0 +1,158 @@
+{% extends 'dashboard/layout.html.twig' %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold text-gray-900">My Rentals</h1>
+        <a href="{{ path('user_browse') }}" class="text-blue-600 hover:text-blue-800 flex items-center">
+            <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Browse Cars
+        </a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="border-b border-gray-200">
+            <nav class="flex -mb-px">
+                <a href="{{ path('user_rentals') }}" class="py-2 px-4 border-b-2 {{ currentStatus == '' ? 'border-blue-500 font-medium text-blue-600' : 'border-transparent font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    All Rentals
+                </a>
+                <a href="{{ path('user_rentals', {'status': 'active'}) }}" class="py-2 px-4 border-b-2 {{ currentStatus == 'active' ? 'border-blue-500 font-medium text-blue-600' : 'border-transparent font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    Active
+                </a>
+                <a href="{{ path('user_rentals', {'status': 'completed'}) }}" class="py-2 px-4 border-b-2 {{ currentStatus == 'completed' ? 'border-blue-500 font-medium text-blue-600' : 'border-transparent font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    Completed
+                </a>
+                <a href="{{ path('user_rentals', {'status': 'pending'}) }}" class="py-2 px-4 border-b-2 {{ currentStatus == 'pending' ? 'border-blue-500 font-medium text-blue-600' : 'border-transparent font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    Pending
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Rentals List -->
+    <div class="space-y-4">
+        {% for rental in rentals %}
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-4">
+                            <div class="flex-shrink-0">
+                                {% if rental.car.image %}
+                                    <img src="/uploads/cars/{{ rental.car.image }}" alt="{{ rental.car.name }}" class="h-16 w-16 rounded-lg object-cover">
+                                {% else %}
+                                    <div class="h-16 w-16 rounded-lg bg-gray-200 flex items-center justify-center">
+                                        <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-900">{{ rental.car.name }}</h3>
+                                <p class="text-sm text-gray-500">{{ rental.car.brand }} {{ rental.car.model }}</p>
+                                <p class="text-sm text-gray-500">Rental ID: #{{ rental.id }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full 
+                                {% if rental.status == 'active' %}bg-green-100 text-green-800
+                                {% elseif rental.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                {% elseif rental.status == 'completed' %}bg-blue-100 text-blue-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ rental.status|capitalize }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <p class="text-sm text-gray-500">Start Date</p>
+                            <p class="font-medium text-gray-900">{{ rental.startDate|date('M d, Y') }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">End Date</p>
+                            <p class="font-medium text-gray-900">{{ rental.endDate|date('M d, Y') }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Total Price</p>
+                            <p class="font-medium text-gray-900">${{ rental.totalPrice|number_format(2) }}</p>
+                        </div>
+                    </div>
+
+                    {% if rental.notes %}
+                        <div class="mb-4">
+                            <p class="text-sm text-gray-500 mb-1">Notes</p>
+                            <p class="text-gray-700">{{ rental.notes }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                        <div class="text-sm text-gray-500">
+                            Booked on {{ rental.createdAt|date('M d, Y H:i') }}
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            {% if rental.status == 'active' %}
+                                <a href="{{ path('user_return_car', {'id': rental.id}) }}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm">
+                                    Return Car
+                                </a>
+                            {% endif %}
+                            <a href="{{ path('user_rental_detail', {'id': rental.id}) }}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="bg-white rounded-lg shadow p-8 text-center">
+                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No rentals found</h3>
+                <p class="text-gray-500 mb-4">You haven't rented any cars yet.</p>
+                <a href="{{ path('user_browse') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    Browse Cars
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if rentals|length > 0 %}
+        <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-700">
+                Showing {{ rentals|length }} rentals
+            </div>
+            <div class="flex items-center space-x-2">
+                {% if currentPage > 1 %}
+                    <a href="{{ path('user_rentals', {'page': currentPage - 1}) }}" class="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                        Previous
+                    </a>
+                {% endif %}
+                
+                {% for page in 1..totalPages %}
+                    {% if page == currentPage %}
+                        <span class="px-3 py-1 bg-blue-600 text-white rounded-md">{{ page }}</span>
+                    {% else %}
+                        <a href="{{ path('user_rentals', {'page': page}) }}" class="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                            {{ page }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if currentPage < totalPages %}
+                    <a href="{{ path('user_rentals', {'page': currentPage + 1}) }}" class="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+                        Next
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

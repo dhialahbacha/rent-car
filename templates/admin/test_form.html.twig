@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Form</title>
+</head>
+<body>
+    <h1>Car Edit Form - Test</h1>
+    <p>Car ID: {{ car.id }}</p>
+    <p>Car Name: {{ car.name }}</p>
+    
+    <form>
+        <label>Name:</label>
+        <input type="text" value="{{ car.name }}">
+        <br><br>
+        <button type="submit">Save</button>
+    </form>
+</body>
+</html>
